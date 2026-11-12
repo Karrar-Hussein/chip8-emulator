@@ -10,6 +10,7 @@ void swap(uint8_t *a, uint8_t *b);
 
 
 bool chip8_init(Chip8 *data){
+    data->stack = create_stack(128);
     uint8_t font[80] = 
         {
                 0xF0, 0x90, 0x90, 0x90, 0xF0,
@@ -80,13 +81,29 @@ void chip8_emulate_cycle(Chip8 *data){
         memset(data->frameBuffer, 0, sizeof(data->frameBuffer) / sizeof(data->frameBuffer[0]));
     }
     switch (opcode & 0xF000){
+        case 0x0000:
+            switch(nibble[3])
+            {
+                case 0x0000:
+                    memset(data->frameBuffer, 0, sizeof(data->frameBuffer));
+                    break;
+
+                case 0x000e:
+                    pop(data->stack, &data->pC);
+                    break;
+            }
+            break;
+
         case 0x1000:
             // set pC to NNN 12 bit addresss
             data->pC = NNN(opcode);
             break;
 
         case 0x2000:
+            //2NNN
             // call subroutine at nnn.
+            push(data->stack, data->pC);
+            data->pC = NNN(opcode);
             break;
 
         case 0x3000:
@@ -152,6 +169,8 @@ void chip8_emulate_cycle(Chip8 *data){
                     break;
 
                 case 6:
+
+                    data->registers[nibble[1]] >>= 1;
                     break;
 
                 case 7:
@@ -159,6 +178,7 @@ void chip8_emulate_cycle(Chip8 *data){
                     break;
 
                 case 0xe:
+                    data->registers[nibble[1]] <<= 1;
                     break;
             }
             break;

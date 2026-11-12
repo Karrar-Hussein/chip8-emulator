@@ -1,6 +1,7 @@
 #ifndef CHIP8_H
 #define CHIP8_H 1
 
+#include "stack.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -13,9 +14,13 @@
 typedef struct {
     uint8_t mem[MEMSIZE];
     uint8_t registers[16];
+    uint8_t delay_timer;
+    uint8_t sound_timer;
+    uint8_t keypad[16];
     uint16_t index_register;
     uint16_t pC;
-    uint32_t frameBuffer[64*32];
+    uint32_t frameBuffer[EMU_WIDTH * EMU_HEIGHT];
+    Stack *stack;
 
 } Chip8;
 
