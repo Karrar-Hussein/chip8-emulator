@@ -188,6 +188,92 @@ void chip8_emulate_cycle(Chip8 *data){
             data->index_register = NNN(opcode);
             break;
 
+        case 0xe000:
+            //Skip if key
+            switch (nibble[2]){
+                case 9:
+                    //EX9E
+                    //skip one instruction if the key corresponding to the value in VX is pressed.
+                    if (data->keypad[data->registers[nibble[1]]]){
+                        data->pC += 2;
+                    }
+                    break;
+                case 0xa:
+                    //EXA1
+                    //skips if the key corresponding to the value in VX is not pressed.
+                    if (!data->keypad[data->registers[nibble[1]]]){
+                        data->pC += 2;
+                    }
+                    break;
+                }
+            break;
+
+        case 0xf000:
+            switch(NN(opcode))
+            {
+                case 0x0007:
+                    //FX07
+                    //Set Vx = delay timer value.
+                    data->registers[nibble[1]] = data->delay_timer;
+                    break;
+                case 0x000A:
+                    //FX0A
+                    //Wait for a key press, store the value of the key in Vx.
+                    data->pC -= 2;
+                    for(uint8_t i=0;i<16;i++)
+                    {
+                        if (data->keypad[i]){
+                            data->registers[nibble[1]] = i;
+                            data->pC += 2;
+                        }
+                    }
+                    break;
+                case 0x0015:
+                    //FX15
+                    data->delay_timer = data->registers[nibble[1]];
+                case 0x0018:
+                    //FX18
+                    //Set sound timer = Vx.
+                    data->sound_timer = data->registers[nibble[1]];
+                    break;
+                case 0x001e:
+                    //FX1E
+                    //Set I = I + Vx.
+                    data->index_register += data->registers[nibble[1]];
+                    break;
+                case 0x0029:
+                    //FX29
+                    //Set I = location of sprite for digit Vx.
+                    break;
+                case 0x0033:
+                    //FX33
+                    //Store BCD representation of Vx in memory locations I, I+1, and I+2
+                    uint8_t vx = data->registers[nibble[1]];
+                    for(int i=2; i>=0;i--)
+                    {
+                        data->mem[data->index_register + i] = vx % 10;
+                        vx /= 10;
+                    }
+                    break;
+                case 0x0055:
+                    //FX55
+                    //Store registers v0 through vx in memory starting at I
+                    for (uint8_t i=0;i <= nibble[1];i++)
+                    {
+                       data->mem[data->index_register + i] = data->registers[i];
+                    }
+                    break;
+                case 0x0065:
+                    //FX65
+                    //Read registers v0 through vx from memory starting at I
+                    for (uint8_t i=0;i <= nibble[1];i++)
+                    {
+                        data->registers[i] = data->mem[data->index_register + i];
+                    }
+                    break;
+            }
+            break;
+
         case 0xd000:
             // DXYN
             // the drawing instruction
@@ -223,8 +309,18 @@ void chip8_emulate_cycle(Chip8 *data){
 
         default:
             break;
-    // sleep()
-}
+    }
+
+    if (data->delay_timer > 0)
+    {
+        data->delay_timer--;
+    }
+    if (data->sound_timer > 0)
+    {
+        data->sound_timer--;
+    }
+
+
     for (int i=0; i<16;i++){
         printf("reg[%x] = %d\n", i, data->registers[i]);
     }
