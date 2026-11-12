@@ -5,7 +5,7 @@
 #include <SDL3/SDL_main.h>
 #include "chip8.h"
 
-#define FPS_INTERVAL 1000 / 30
+#define FPS_INTERVAL 1000 / 700
 #define PITCH EMU_WIDTH * 4
 
 static SDL_Window *window = NULL;
@@ -15,7 +15,25 @@ void quit();
 
 
 int main(void){
-    Chip8 chip8 = {{0}, {0}, 0, 0, 0};
+    Chip8 chip8 = {{0}, {0}, 0, 0,  {0}, 0, 0, {0}, NULL};
+    SDL_Scancode keymap[16] = {
+        SDL_SCANCODE_X,
+        SDL_SCANCODE_1,
+        SDL_SCANCODE_2,
+        SDL_SCANCODE_3,
+        SDL_SCANCODE_Q,
+        SDL_SCANCODE_W,
+        SDL_SCANCODE_E,
+        SDL_SCANCODE_A,
+        SDL_SCANCODE_S,
+        SDL_SCANCODE_D,
+        SDL_SCANCODE_Z,
+        SDL_SCANCODE_C,
+        SDL_SCANCODE_4,
+        SDL_SCANCODE_R,
+        SDL_SCANCODE_F,
+        SDL_SCANCODE_V
+    };
     SDL_Texture *pTexture;
     char run = 1;
 
@@ -32,27 +50,51 @@ int main(void){
     chip8_init(&chip8);
 
     //TODO: grab Rom Path from command line arguments
-    chip8_load_rom(&chip8, "roms/IBM_Logo.ch8");
+    chip8_load_rom(&chip8, "roms/octojam1title.ch8");
 
     pTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, EMU_WIDTH, EMU_HEIGHT);
     SDL_SetTextureScaleMode(pTexture, SDL_SCALEMODE_NEAREST);
 
-    while(run){
+    while(run)
+    {
         SDL_Event event;
-        while(SDL_PollEvent(&event)){
-            if(event.type == SDL_EVENT_QUIT){
-                quit();
-                run = 0;
-            }
-            else if (event.type == SDL_EVENT_KEY_DOWN){
-                if (event.key.key == SDLK_UP){
-                    chip8_emulate_cycle(&chip8);
-                }
+        while(SDL_PollEvent(&event))
+        {
+            switch(event.type)
+            {
+                case SDL_EVENT_QUIT:
+                    quit();
+                    run = 0;
+                    break;
+
+                case SDL_EVENT_KEY_DOWN:
+                    printf("press");
+                    for (uint8_t i=0;i<16;i++)
+                    {
+                        if (event.key.scancode == keymap[i])
+                        {
+                            chip8.keypad[i] = 1;
+                        }
+                    }
+                    break;
+
+                case SDL_EVENT_KEY_UP:
+                    printf("release");
+                    for (uint8_t i=0;i<16;i++)
+                    {
+                        if (event.key.scancode == keymap[i])
+                        {
+                            chip8.keypad[i] = 0;
+                        }
+                    }
+                    break;
+
 
             }
         }
 
 
+        chip8_emulate_cycle(&chip8);
         // printf("buffer: %x ", chip8.frameBuffer[48]);
         // ABGR8888
         SDL_UpdateTexture(pTexture, NULL, chip8.frameBuffer, PITCH);
