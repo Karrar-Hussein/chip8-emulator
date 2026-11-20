@@ -1,12 +1,10 @@
 #include "chip8.h"
 #include "stack.h"
 #include <string.h>
+#include <unistd.h>
 
 #define NN(o) (o & 0x00ff)
 #define NNN(o) (o & 0x0fff)
-
-void decimalToBinary(uint8_t num, uint8_t binary_arr[]);
-void swap(uint8_t *a, uint8_t *b);
 
 
 bool chip8_init(Chip8 *data){
@@ -37,8 +35,6 @@ bool chip8_init(Chip8 *data){
         data->mem[counter++] = font[i];
     }
 
-    // data->frameBuffer[0+EMU_WIDTH*0] = 0xff0000ff;
-
     return true;
 }
 
@@ -57,9 +53,6 @@ bool chip8_load_rom(Chip8 *data, char *path){
         data->mem[p_end++] = ch;
     }
 
-    for(int i=0;i<8;i++){
-        printf("%X ", data->mem[0x250+i]);
-    }
     fclose(Fptr);
     return true;
 }
@@ -68,6 +61,7 @@ void chip8_emulate_cycle(Chip8 *data){
     static int cycle = 1;
     printf("\n-- cycle %d PC:%X --\n", cycle++, data->pC);
     uint16_t opcode = (data->mem[data->pC] << 8) | (data->mem[data->pC + 1]);
+    printf("\nopcode: %X\n", opcode);
     uint16_t nibble[4] = {0};
 
     //Mask out the individuals nibbles
@@ -77,9 +71,6 @@ void chip8_emulate_cycle(Chip8 *data){
     nibble[3] = opcode & 0x000F;
     data->pC += 2;
 
-    if (opcode == 0x00e0){
-        memset(data->frameBuffer, 0, sizeof(data->frameBuffer) / sizeof(data->frameBuffer[0]));
-    }
     switch (opcode & 0xF000){
         case 0x0000:
             switch(nibble[3])
@@ -283,20 +274,17 @@ void chip8_emulate_cycle(Chip8 *data){
             uint8_t x = data->registers[nibble[1]];
             uint8_t y = data->registers[nibble[2]];
             uint8_t sprite_len = nibble[3];
-            printf("\nsprite_len = 0x%x , %d\n", nibble[3], nibble[3]);
             x %= EMU_WIDTH;
             y %= EMU_HEIGHT;
             data->registers[0xF] = 0;
 
             for (uint8_t row=0; row < sprite_len; row++){
                 uint8_t byte_data = data->mem[data->index_register + row];
-                printf("byte = %x\n", byte_data);
                 y++;
 
                 for (uint8_t col=0; col < 8; col++){
                     int frameIndex = x + col + y*EMU_WIDTH;
                     uint8_t pixel = (byte_data & (0x80>>col)) >> (7 - col);
-                    printf("\ni = %d x:%d y:%d\n", x + col + y*EMU_WIDTH, x, y);
                     data->frameBuffer[frameIndex] ^= pixel * 0xffffffff;
                     if (data->frameBuffer[frameIndex] & pixel){
                         data->registers[0xF] = 1;
@@ -320,38 +308,6 @@ void chip8_emulate_cycle(Chip8 *data){
         data->sound_timer--;
     }
 
-
-    for (int i=0; i<16;i++){
-        printf("reg[%x] = %d\n", i, data->registers[i]);
-    }
-    printf("index register = %x, %d", data->index_register, data->index_register);
-
-
 }
 
-void decimalToBinary(uint8_t num, uint8_t binary_arr[]){
-    int i = 0;
-    uint8_t remainder = 0;
-    uint8_t divisor = 2;
-    int left, right;
 
-    while (num > 0){
-        remainder = num % divisor;
-        num = num / divisor;
-        binary_arr[i] = remainder;
-        i++;
-    }
-    left = 0;
-    right = 8 - 1;
-    while(left < right){
-        swap(&binary_arr[left], &binary_arr[right]);
-        left++;
-        right--;
-    }
-}
-
-void swap(uint8_t *a, uint8_t *b){
-    uint8_t temp = *a;
-    *a = *b;
-    *b = temp;
-}
