@@ -14,7 +14,7 @@ static SDL_Renderer *renderer = NULL;
 void quit();
 
 
-int main(void){
+int main(int argc, char *argv[]){
     Chip8 chip8 = {{0}, {0}, 0, 0,  {0}, 0, 0, {0}, NULL};
     SDL_Scancode keymap[16] = {
         SDL_SCANCODE_X,
@@ -50,7 +50,7 @@ int main(void){
     chip8_init(&chip8);
 
     //TODO: grab Rom Path from command line arguments
-    chip8_load_rom(&chip8, "roms/octojam1title.ch8");
+    chip8_load_rom(&chip8, "roms/octojam2title.ch8");
 
     pTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, EMU_WIDTH, EMU_HEIGHT);
     SDL_SetTextureScaleMode(pTexture, SDL_SCALEMODE_NEAREST);
