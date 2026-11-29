@@ -17,6 +17,7 @@ Stack *create_stack(int capacity){
 }
 
 void destroy_stack(Stack *stack){
+    free(stack->collections);
     free(stack);
 }
 

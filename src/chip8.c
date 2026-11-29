@@ -57,11 +57,16 @@ bool chip8_load_rom(Chip8 *data, char *path){
     return true;
 }
 
+void chip8_cleanup(Chip8 *data)
+{
+    destroy_stack(data->stack);
+}
+
 void chip8_emulate_cycle(Chip8 *data){
     static int cycle = 1;
-    printf("\n-- cycle %d PC:%X --\n", cycle++, data->pC);
+    // printf("\n-- cycle %d PC:%X --\n", cycle++, data->pC);
     uint16_t opcode = (data->mem[data->pC] << 8) | (data->mem[data->pC + 1]);
-    printf("\nopcode: %X\n", opcode);
+    // printf("\nopcode: %.4X\n", opcode);
     uint16_t nibble[4] = {0};
 
     //Mask out the individuals nibbles
@@ -70,7 +75,12 @@ void chip8_emulate_cycle(Chip8 *data){
     nibble[2] = (opcode & 0x00F0) >> 4;
     nibble[3] = opcode & 0x000F;
     data->pC += 2;
+    uint16_t num = 0;
 
+    // for (int i=0;i < data->stack->size;i++)
+    // {
+    //     printf("\nstack item[%d] = %d\n", i, data->stack->collections[i]);
+    // }
     switch (opcode & 0xF000){
         case 0x0000:
             switch(nibble[3])
@@ -95,6 +105,15 @@ void chip8_emulate_cycle(Chip8 *data){
             // call subroutine at nnn.
             push(data->stack, data->pC);
             data->pC = NNN(opcode);
+            break;
+
+        case 0xB000:
+            data->pC = NNN(opcode) + data->registers[0];
+            break;
+
+        case 0xC000:
+            //CXNN
+            //This instruction generates a random number, binary ANDs it with the value
             break;
 
         case 0x3000:
@@ -141,14 +160,17 @@ void chip8_emulate_cycle(Chip8 *data){
 
                 case 1:
                     data->registers[nibble[1]] |= data->registers[nibble[2]];
+                    data->registers[0xf] = 0;
                     break;
 
                 case 2:
                     data->registers[nibble[1]] &= data->registers[nibble[2]];
+                    data->registers[0xf] = 0;
                     break;
 
                 case 3:
                     data->registers[nibble[1]] ^= data->registers[nibble[2]];
+                    data->registers[0xf] = 0;
                     break;
 
                 case 4:
@@ -160,8 +182,9 @@ void chip8_emulate_cycle(Chip8 *data){
                     break;
 
                 case 6:
-
+                    // data->registers[nibble[1]] = data->registers[nibble[2]];
                     data->registers[nibble[1]] >>= 1;
+                    data->registers[0xf] = data->registers[nibble[2]] & 0x0f;
                     break;
 
                 case 7:
@@ -169,7 +192,9 @@ void chip8_emulate_cycle(Chip8 *data){
                     break;
 
                 case 0xe:
+                    // data->registers[nibble[1]] = data->registers[nibble[2]];
                     data->registers[nibble[1]] <<= 1;
+                    data->registers[0xf] = (data->registers[nibble[2]] & 0xf0) >> 1;
                     break;
             }
             break;
@@ -253,6 +278,7 @@ void chip8_emulate_cycle(Chip8 *data){
                     {
                        data->mem[data->index_register + i] = data->registers[i];
                     }
+                    data->index_register += nibble[1] + 1;
                     break;
                 case 0x0065:
                     //FX65
@@ -261,6 +287,7 @@ void chip8_emulate_cycle(Chip8 *data){
                     {
                         data->registers[i] = data->mem[data->index_register + i];
                     }
+                    data->index_register += nibble[1] + 1;
                     break;
             }
             break;
@@ -278,34 +305,29 @@ void chip8_emulate_cycle(Chip8 *data){
             y %= EMU_HEIGHT;
             data->registers[0xF] = 0;
 
-            for (uint8_t row=0; row < sprite_len; row++){
+            for (uint8_t row=0; row < sprite_len; row++)
+            {
                 uint8_t byte_data = data->mem[data->index_register + row];
-                y++;
+                y %= EMU_HEIGHT;
 
-                for (uint8_t col=0; col < 8; col++){
+                for (uint8_t col=0; col < 8; col++)
+                {
                     int frameIndex = x + col + y*EMU_WIDTH;
                     uint8_t pixel = (byte_data & (0x80>>col)) >> (7 - col);
-                    data->frameBuffer[frameIndex] ^= pixel * 0xffffffff;
-                    if (data->frameBuffer[frameIndex] & pixel){
+                    if (data->frameBuffer[frameIndex] & pixel)
+                    {
                         data->registers[0xF] = 1;
                     }
+                    data->frameBuffer[frameIndex] ^= pixel * 0xffffffff;
 
                 }
+                y++;
             }
 
           break;
 
         default:
             break;
-    }
-
-    if (data->delay_timer > 0)
-    {
-        data->delay_timer--;
-    }
-    if (data->sound_timer > 0)
-    {
-        data->sound_timer--;
     }
 
 }

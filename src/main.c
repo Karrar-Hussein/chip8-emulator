@@ -63,6 +63,7 @@ int main(int argc, char *argv[]){
             switch(event.type)
             {
                 case SDL_EVENT_QUIT:
+                    chip8_cleanup(&chip8);
                     quit();
                     run = 0;
                     break;
