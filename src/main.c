@@ -5,7 +5,7 @@
 #include <SDL3/SDL_main.h>
 #include "chip8.h"
 
-#define FPS_INTERVAL 1000 / 700
+#define FPS_INTERVAL 1000 / 60
 #define PITCH EMU_WIDTH * 4
 
 static SDL_Window *window = NULL;
@@ -95,7 +95,25 @@ int main(int argc, char *argv[]){
         }
 
 
+        if (run_emulator)
+        {
+            for (int i=0;i < 11;i++)
+            {
         chip8_emulate_cycle(&chip8);
+            }
+        }
+
+        if (chip8.delay_timer > 0)
+        {
+            chip8.delay_timer--;
+        }
+
+        if (chip8.sound_timer > 0)
+        {
+            chip8.sound_timer--;
+        }
+        
+
         // printf("buffer: %x ", chip8.frameBuffer[48]);
         // ABGR8888
         SDL_UpdateTexture(pTexture, NULL, chip8.frameBuffer, PITCH);
