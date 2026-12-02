@@ -1,5 +1,7 @@
 #include "chip8.h"
 #include "stack.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -113,7 +115,8 @@ void chip8_emulate_cycle(Chip8 *data){
 
         case 0xC000:
             //CXNN
-            //This instruction generates a random number, binary ANDs it with the value
+            //This instruction generates a random number, binary ANDs it with the value NN
+            data->registers[nibble[1]] = random() & NN(opcode);
             break;
 
         case 0x3000:
