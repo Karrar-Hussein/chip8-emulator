@@ -1,9 +1,7 @@
 #include "chip8.h"
 #include "stack.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #define NN(o) (o & 0x00ff)
 #define NNN(o) (o & 0x0fff)
