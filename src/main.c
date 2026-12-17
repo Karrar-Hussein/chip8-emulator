@@ -1,3 +1,4 @@
+#include <SDL3/SDL_events.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -16,6 +17,7 @@ void quit();
 
 int main(int argc, char *argv[]){
     Chip8 chip8 = {{0}, {0}, 0, 0,  {0}, 0, 0, {0}, NULL};
+    char run_emulator = 1;
     SDL_Scancode keymap[16] = {
         SDL_SCANCODE_X,
         SDL_SCANCODE_1,
@@ -50,10 +52,11 @@ int main(int argc, char *argv[]){
     chip8_init(&chip8);
 
     //TODO: grab Rom Path from command line arguments
-    chip8_load_rom(&chip8, "roms/octojam2title.ch8");
+    chip8_load_rom(&chip8, "roms/octojam7title.ch8");
 
     pTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, EMU_WIDTH, EMU_HEIGHT);
     SDL_SetTextureScaleMode(pTexture, SDL_SCALEMODE_NEAREST);
+    SDL_Log("hello world%d", 5);
 
     while(run)
     {
@@ -65,11 +68,27 @@ int main(int argc, char *argv[]){
                 case SDL_EVENT_QUIT:
                     chip8_cleanup(&chip8);
                     quit();
+                    run_emulator = 0;
                     run = 0;
                     break;
 
+                case SDL_EVENT_DROP_FILE:
+                    printf("file dropped!!\n");
+                    break;
+
                 case SDL_EVENT_KEY_DOWN:
-                    printf("press");
+                    if (event.key.scancode == SDL_SCANCODE_SPACE)
+                    {
+                        run_emulator ^= 1;
+                    }
+                    else if (event.key.scancode == SDL_SCANCODE_RIGHT)
+                    {
+                        chip8_emulate_cycle(&chip8);
+                    } 
+                    else if (event.key.scancode == SDL_SCANCODE_LEFT){
+                        chip8.pC -= 4;
+                        chip8_emulate_cycle(&chip8);
+                    }
                     for (uint8_t i=0;i<16;i++)
                     {
                         if (event.key.scancode == keymap[i])
@@ -80,7 +99,6 @@ int main(int argc, char *argv[]){
                     break;
 
                 case SDL_EVENT_KEY_UP:
-                    printf("release");
                     for (uint8_t i=0;i<16;i++)
                     {
                         if (event.key.scancode == keymap[i])
@@ -99,7 +117,7 @@ int main(int argc, char *argv[]){
         {
             for (int i=0;i < 11;i++)
             {
-        chip8_emulate_cycle(&chip8);
+                chip8_emulate_cycle(&chip8);
             }
         }
 
@@ -112,9 +130,8 @@ int main(int argc, char *argv[]){
         {
             chip8.sound_timer--;
         }
-        
 
-        // printf("buffer: %x ", chip8.frameBuffer[48]);
+       // printf("buffer: %x ", chip8.frameBuffer[48]);
         // ABGR8888
         SDL_UpdateTexture(pTexture, NULL, chip8.frameBuffer, PITCH);
         // for (int i=0;i<64*32;i++){
@@ -123,6 +140,8 @@ int main(int argc, char *argv[]){
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer);
 
+        // SDL_SetRenderDrawColor(renderer, 255, 255, 0, SDL_ALPHA_OPAQUE);
+        // SDL_RenderDebugText(renderer, 100, 100, "hello world !");
 
         SDL_RenderTexture(renderer, pTexture, NULL, NULL);
         SDL_RenderPresent(renderer);

@@ -1,8 +1,6 @@
 #ifndef STACK_H 
 #define STACK_H 1
 
-#include <stdlib.h>
-#include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -11,7 +9,7 @@ typedef struct {
     uint16_t *collections;
     int capacity;
     uint16_t size;
-    
+
 } Stack;
 
 

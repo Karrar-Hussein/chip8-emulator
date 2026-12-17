@@ -1,0 +1,10 @@
+1- fix the issue not_released in the keypad test.
+2- find a way decremend time,and sound independnt of the mainloop.
+
+3- add the ability to stop and manually advance the emulator by pressing a key.
+
+
+
+
+
+display memory, registers, current opcode, pC, index reg, 

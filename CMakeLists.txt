@@ -18,5 +18,7 @@ endif()
 add_executable(${PROJECT_NAME})
 target_sources(${PROJECT_NAME} PRIVATE src/main.c src/chip8.c src/stack.c)
 
+target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
+
 # Link to the actual SDL3 library.
 target_link_libraries(chip8 PRIVATE SDL3::SDL3)
