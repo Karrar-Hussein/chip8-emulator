@@ -2,6 +2,9 @@
 #include "stack.h"
 #include <stdio.h>
 #include <string.h>
+#include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_Log.h>
 
 #define NN(o) (o & 0x00ff)
 #define NNN(o) (o & 0x0fff)
@@ -25,6 +28,7 @@ bool chip8_init(Chip8 *data){
         destroy_stack(data->stack);
     }
     data->stack = create_stack(128);
+
     uint8_t font[80] = 
         {
                 0xF0, 0x90, 0x90, 0x90, 0xF0,
@@ -54,7 +58,6 @@ bool chip8_init(Chip8 *data){
     return true;
 }
 
-//TODO: check file for .ch8 extensions
 bool chip8_load_rom(Chip8 *data, const char *path){
     size_t rom_size;
     uint8_t *rom_data = (uint8_t*)SDL_LoadFile(path, &rom_size);
@@ -90,9 +93,7 @@ void chip8_cleanup(Chip8 *data)
 
 void chip8_emulate_cycle(Chip8 *data){
     static int cycle = 1;
-    // printf("\n-- cycle %d PC:%X --\n", cycle++, data->pC);
     uint16_t opcode = (data->mem[data->pC] << 8) | (data->mem[data->pC + 1]);
-    // printf("\nopcode: %.4X\n", opcode);
     uint16_t nibble[4] = {0};
 
     //Mask out the individuals nibbles
@@ -101,12 +102,7 @@ void chip8_emulate_cycle(Chip8 *data){
     nibble[2] = (opcode & 0x00F0) >> 4;
     nibble[3] = opcode & 0x000F;
     data->pC += 2;
-    uint16_t num = 0;
 
-    // for (int i=0;i < data->stack->size;i++)
-    // {
-    //     printf("\nstack item[%d] = %d\n", i, data->stack->collections[i]);
-    // }
     switch (opcode & 0xF000){
         case 0x0000:
             switch(nibble[3])
@@ -140,7 +136,7 @@ void chip8_emulate_cycle(Chip8 *data){
         case 0xC000:
             //CXNN
             //This instruction generates a random number, binary ANDs it with the value NN
-            data->registers[nibble[1]] = random() & NN(opcode);
+            data->registers[nibble[1]] = SDL_rand_bits() & NN(opcode);
             break;
 
         case 0x3000:
