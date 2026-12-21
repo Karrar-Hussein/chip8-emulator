@@ -39,13 +39,14 @@ int main(int argc, char *argv[]){
     SDL_Texture *pTexture;
     char run = 1;
 
-    if(!SDL_Init(SDL_INIT_VIDEO)){
-        fprintf(stderr, "SDL was failed to initialize");
+    SDL_SetHint(SDL_HINT_LOGGING, "verbose");
+    if(!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)){
+        SDL_Log("Error initializing SDL: %s", SDL_GetError());
         return EXIT_FAILURE;
     }
 
     if(!SDL_CreateWindowAndRenderer("Splash", EMU_WIDTH*10, EMU_HEIGHT*10, 0, &window, &renderer)){
-        fprintf(stderr, "SDL Renderer failed to initialize");
+        SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
         return EXIT_FAILURE;
     }
 
