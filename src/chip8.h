@@ -25,7 +25,7 @@ typedef struct {
 } Chip8;
 
 bool chip8_init(Chip8 *data);
-bool chip8_load_rom(Chip8 *data, char *path);
+bool chip8_load_rom(Chip8 *data, const char *path);
 void chip8_emulate_cycle(Chip8 *data);
 void chip8_cleanup(Chip8 *data);
 

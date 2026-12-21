@@ -6,8 +6,24 @@
 #define NN(o) (o & 0x00ff)
 #define NNN(o) (o & 0x0fff)
 
+char *get_filename(const char *path);
+char *get_extention(const char *path);
 
 bool chip8_init(Chip8 *data){
+
+    memset(data->mem, 0, sizeof(data->mem));
+    memset(data->registers, 0, sizeof(data->registers));
+    memset(data->keypad, 0, sizeof(data->keypad));
+    memset(data->frameBuffer, 0, sizeof(data->frameBuffer));
+
+    data->delay_timer = 0;
+    data->sound_timer = 0;
+    data->pC = PROGRAM_START;
+
+    if (data->stack)
+    {
+        destroy_stack(data->stack);
+    }
     data->stack = create_stack(128);
     uint8_t font[80] = 
         {
@@ -38,22 +54,32 @@ bool chip8_init(Chip8 *data){
     return true;
 }
 
-bool chip8_load_rom(Chip8 *data, char *path){
-    FILE *Fptr = fopen(path, "rb");
-    int ch;
-    data->pC = PROGRAM_START;
-    uint16_t p_end = data->pC;
+//TODO: check file for .ch8 extensions
+bool chip8_load_rom(Chip8 *data, const char *path){
+    size_t rom_size;
+    uint8_t *rom_data = (uint8_t*)SDL_LoadFile(path, &rom_size);
 
-    if (Fptr == NULL){
-        fprintf(stderr, "FILE not found");
+    if (rom_data == NULL)
+    {
+        SDL_Log("error opening file: %s", SDL_GetError());
         return false;
     }
 
-    while((ch = fgetc(Fptr)) != EOF){
-        data->mem[p_end++] = ch;
+    if (strcmp(get_extention(path), "ch8"))
+    {
+        return false;
     }
 
-    fclose(Fptr);
+    SDL_Log("ROM '%s' %llu Bytes Loaded. \n",get_filename(path),  rom_size);
+
+    chip8_init(data);
+
+    for (int i=0; (size_t)i < rom_size; i++)
+    {
+        data->mem[PROGRAM_START+i] = *(rom_data + i);
+    }
+
+    SDL_free(rom_data);
     return true;
 }
 
@@ -333,4 +359,21 @@ void chip8_emulate_cycle(Chip8 *data){
 
 }
 
+char *get_filename(const char *path)
+{
+    char *fwd = strrchr(path, '/');
+    char *bwd = strrchr(path, '\\');
+
+    path = (fwd) ? ++fwd : ++bwd;
+
+    return path;
+}
+
+char *get_extention(const char *path)
+{
+    char *ext = strrchr(path, '.');
+    path = (ext) ? ++ext : path;
+
+    return path;
+}
 

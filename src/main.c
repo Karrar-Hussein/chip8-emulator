@@ -73,7 +73,7 @@ int main(int argc, char *argv[]){
                     break;
 
                 case SDL_EVENT_DROP_FILE:
-                    printf("file dropped!!\n");
+                    chip8_load_rom(&chip8, event.drop.data);
                     break;
 
                 case SDL_EVENT_KEY_DOWN:
