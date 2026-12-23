@@ -52,7 +52,6 @@ int main(int argc, char *argv[]){
 
     chip8_init(&chip8);
 
-    //TODO: grab Rom Path from command line arguments
     chip8_load_rom(&chip8, "roms/octojam7title.ch8");
 
     pTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, EMU_WIDTH, EMU_HEIGHT);
@@ -132,17 +131,10 @@ int main(int argc, char *argv[]){
             chip8.sound_timer--;
         }
 
-       // printf("buffer: %x ", chip8.frameBuffer[48]);
-        // ABGR8888
         SDL_UpdateTexture(pTexture, NULL, chip8.frameBuffer, PITCH);
-        // for (int i=0;i<64*32;i++){
-            // printf("%d ", chip8.frameBuffer[i]);
-        // }
+
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(renderer);
-
-        // SDL_SetRenderDrawColor(renderer, 255, 255, 0, SDL_ALPHA_OPAQUE);
-        // SDL_RenderDebugText(renderer, 100, 100, "hello world !");
 
         SDL_RenderTexture(renderer, pTexture, NULL, NULL);
         SDL_RenderPresent(renderer);
