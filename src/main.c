@@ -75,7 +75,10 @@ int main(int argc, char *argv[]){
                     break;
 
                 case SDL_EVENT_DROP_FILE:
-                    chip8_load_rom(&chip8, event.drop.data);
+                    if (chip8_load_rom(&chip8, event.drop.data))
+                    {
+                        SDL_SetWindowTitle(window, get_filename(event.drop.data));
+                    }
                     break;
 
                 case SDL_EVENT_KEY_DOWN:

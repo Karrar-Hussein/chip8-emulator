@@ -30,5 +30,7 @@ bool chip8_load_rom(Chip8 *data, const char *path);
 void chip8_emulate_cycle(Chip8 *data);
 void chip8_cleanup(Chip8 *data);
 
+char *get_filename(const char *path);
+char *get_extention(const char *path);
 
 #endif

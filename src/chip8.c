@@ -9,8 +9,6 @@
 #define NN(o) (o & 0x00ff)
 #define NNN(o) (o & 0x0fff)
 
-char *get_filename(const char *path);
-char *get_extention(const char *path);
 
 bool chip8_init(Chip8 *data){
 
