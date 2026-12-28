@@ -17,6 +17,7 @@ bool chip8_init(Chip8 *data){
     memset(data->mem, 0, sizeof(data->mem));
     memset(data->registers, 0, sizeof(data->registers));
     memset(data->keypad, 0, sizeof(data->keypad));
+    memset(data->prev_keypad, 0, sizeof(data->keypad));
     memset(data->frameBuffer, 0, sizeof(data->frameBuffer));
 
     data->delay_timer = 0;
@@ -261,7 +262,7 @@ void chip8_emulate_cycle(Chip8 *data){
                     data->pC -= 2;
                     for(uint8_t i=0;i<16;i++)
                     {
-                        if (data->keypad[i]){
+                        if (!data->keypad[i] && data->prev_keypad[i]){
                             data->registers[nibble[1]] = i;
                             data->pC += 2;
                         }

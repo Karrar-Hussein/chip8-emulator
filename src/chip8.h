@@ -17,6 +17,7 @@ typedef struct {
     uint8_t delay_timer;
     uint8_t sound_timer;
     uint8_t keypad[16];
+    uint8_t prev_keypad[16];
     uint16_t index_register;
     uint16_t pC;
     uint32_t frameBuffer[EMU_WIDTH * EMU_HEIGHT];

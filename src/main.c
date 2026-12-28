@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "chip8.h"
@@ -16,7 +17,7 @@ void quit();
 
 
 int main(int argc, char *argv[]){
-    Chip8 chip8 = {{0}, {0}, 0, 0,  {0}, 0, 0, {0}, NULL};
+    Chip8 chip8 = {{0}, {0}, 0, 0,{0}, {0}, 0, 0, {0}, NULL};
     char run_emulator = 1;
     SDL_Scancode keymap[16] = {
         SDL_SCANCODE_X,
@@ -60,6 +61,7 @@ int main(int argc, char *argv[]){
 
     while(run)
     {
+        memcpy(chip8.prev_keypad, chip8.keypad, sizeof(chip8.keypad));
         SDL_Event event;
         while(SDL_PollEvent(&event))
         {
