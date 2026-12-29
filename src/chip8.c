@@ -104,13 +104,13 @@ void chip8_emulate_cycle(Chip8 *data){
 
     switch (opcode & 0xF000){
         case 0x0000:
-            switch(nibble[3])
+            switch(NN(opcode))
             {
-                case 0x0000:
+                case 0x00E0:
                     memset(data->frameBuffer, 0, sizeof(data->frameBuffer));
                     break;
 
-                case 0x000e:
+                case 0x00EE:
                     pop(data->stack, &data->pC);
                     break;
             }
@@ -228,15 +228,15 @@ void chip8_emulate_cycle(Chip8 *data){
 
         case 0xe000:
             //Skip if key
-            switch (nibble[2]){
-                case 9:
+            switch (NN(opcode)){
+                case 0x009E:
                     //EX9E
                     //skip one instruction if the key corresponding to the value in VX is pressed.
                     if (data->keypad[data->registers[nibble[1]]]){
                         data->pC += 2;
                     }
                     break;
-                case 0xa:
+                case 0x00A1:
                     //EXA1
                     //skips if the key corresponding to the value in VX is not pressed.
                     if (!data->keypad[data->registers[nibble[1]]]){
