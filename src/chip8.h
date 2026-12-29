@@ -7,6 +7,7 @@
 
 #define MEMSIZE 4096
 #define PROGRAM_START 0x200
+#define FONT_START 0x50
 #define EMU_WIDTH 64
 #define EMU_HEIGHT 32
 

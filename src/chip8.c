@@ -49,9 +49,8 @@ bool chip8_init(Chip8 *data){
         };
 
     //load font into memory
-    int counter = 0x50 ;
     for(int i=0; i<80;i++){
-        data->mem[counter++] = font[i];
+        data->mem[FONT_START + i] = font[i];
     }
 
     return true;
@@ -282,6 +281,16 @@ void chip8_emulate_cycle(Chip8 *data){
                 case 0x0029:
                     //FX29
                     //Set I = location of sprite for digit Vx.
+                    uint8_t character = data->registers[nibble[1]] & 0x00F;
+                    character <<= 4;
+                    for (uint16_t i=0; i < 80; i++)
+                    {
+                        if (character == data->mem[FONT_START + i])
+                        {
+                            data->index_register = FONT_START + i;
+                        }
+                    }
+
                     break;
                 case 0x0033:
                     //FX33
