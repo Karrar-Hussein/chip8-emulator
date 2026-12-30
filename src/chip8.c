@@ -281,16 +281,12 @@ void chip8_emulate_cycle(Chip8 *data){
                 case 0x0029:
                     //FX29
                     //Set I = location of sprite for digit Vx.
-                    uint8_t character = data->registers[nibble[1]] & 0x00F;
-                    character <<= 4;
-                    for (uint16_t i=0; i < 80; i++)
-                    {
-                        if (character == data->mem[FONT_START + i])
-                        {
-                            data->index_register = FONT_START + i;
-                        }
-                    }
+                    uint8_t character_order = data->registers[nibble[1]] & 0x0F;
 
+                    if (data->mem[FONT_START + character_order*5])
+                        {
+                        data->index_register = FONT_START + character_order*5;
+                    }
                     break;
                 case 0x0033:
                     //FX33
