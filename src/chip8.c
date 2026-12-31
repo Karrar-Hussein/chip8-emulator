@@ -242,6 +242,15 @@ void chip8_emulate_cycle(Chip8 *data){
             }
             break;
 
+        case 0x9000:
+            //9XY0
+            //skip next opcode if vx != vy.
+            if (data->registers[nibble[1]] != data->registers[nibble[2]])
+            {
+                data->pC += 2;
+            }
+            break;
+
         case 0xa000:
             // This sets the index register I to the value NNN.
             data->index_register = NNN(opcode);
