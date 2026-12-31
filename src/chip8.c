@@ -195,27 +195,49 @@ void chip8_emulate_cycle(Chip8 *data){
                     break;
 
                 case 4:
+                    if ((data->registers[nibble[1]] + data->registers[nibble[2]]) > 255)
+                    {
+                        data->registers[0xf] = 1;
+                    } else {
+                        data->registers[0xf] = 0;
+                    }
+
                     data->registers[nibble[1]] += data->registers[nibble[2]];
                     break;
 
                 case 5:
+                    if (data->registers[nibble[1]] < data->registers[nibble[2]])
+                    {
+                        data->registers[0xf] = 0;
+                    } else {
+                        data->registers[0xf] = 1;
+                    }
+
                     data->registers[nibble[1]] -= data->registers[nibble[2]];
                     break;
 
                 case 6:
-                    // data->registers[nibble[1]] = data->registers[nibble[2]];
+                    // 0x01
+                    data->registers[nibble[1]] = data->registers[nibble[2]];
                     data->registers[nibble[1]] >>= 1;
-                    data->registers[0xf] = data->registers[nibble[2]] & 0x0f;
+                    data->registers[0xf] = data->registers[nibble[2]] & 0x01u;
                     break;
 
                 case 7:
+                    if (data->registers[nibble[1]] > data->registers[nibble[2]])
+                    {
+                        data->registers[0xf] = 0;
+                    } else {
+                        data->registers[0xf] = 1;
+                    }
+
                     data->registers[nibble[1]] = data->registers[nibble[2]] - data->registers[nibble[1]] ;
                     break;
 
                 case 0xe:
-                    // data->registers[nibble[1]] = data->registers[nibble[2]];
+                    data->registers[nibble[1]] = data->registers[nibble[2]];
                     data->registers[nibble[1]] <<= 1;
-                    data->registers[0xf] = (data->registers[nibble[2]] & 0xf0) >> 1;
+                    data->registers[0xf] = (data->registers[nibble[2]] & 0x80u) >> 7;
                     break;
             }
             break;
@@ -284,7 +306,7 @@ void chip8_emulate_cycle(Chip8 *data){
                     uint8_t character_order = data->registers[nibble[1]] & 0x0F;
 
                     if (data->mem[FONT_START + character_order*5])
-                        {
+                    {
                         data->index_register = FONT_START + character_order*5;
                     }
                     break;
