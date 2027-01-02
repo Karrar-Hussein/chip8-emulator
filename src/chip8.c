@@ -93,6 +93,8 @@ void chip8_emulate_cycle(Chip8 *data){
     static int cycle = 1;
     uint16_t opcode = (data->mem[data->pC] << 8) | (data->mem[data->pC + 1]);
     uint16_t nibble[4] = {0};
+    uint16_t result;
+    uint8_t carry;
 
     //Mask out the individuals nibbles
     nibble[0] = opcode & 0xF000;
@@ -195,49 +197,34 @@ void chip8_emulate_cycle(Chip8 *data){
                     break;
 
                 case 4:
-                    if ((data->registers[nibble[1]] + data->registers[nibble[2]]) > 255)
-                    {
-                        data->registers[0xf] = 1;
-                    } else {
-                        data->registers[0xf] = 0;
-                    }
-
-                    data->registers[nibble[1]] += data->registers[nibble[2]];
-                    break;
+                    result = data->registers[nibble[1]] + data->registers[nibble[2]];
+                    data->registers[nibble[1]] = result;
+                    data->registers[0xf] = result >> 8;
+                   break;
 
                 case 5:
-                    if (data->registers[nibble[1]] < data->registers[nibble[2]])
-                    {
-                        data->registers[0xf] = 0;
-                    } else {
-                        data->registers[0xf] = 1;
-                    }
-
-                    data->registers[nibble[1]] -= data->registers[nibble[2]];
+                    result = data->registers[nibble[1]] - data->registers[nibble[2]];
+                    data->registers[nibble[1]] = result;
+                    data->registers[0xf] = !(result>>8) & 1;
                     break;
 
                 case 6:
-                    // 0x01
-                    data->registers[nibble[1]] = data->registers[nibble[2]];
-                    data->registers[nibble[1]] >>= 1;
-                    data->registers[0xf] = data->registers[nibble[2]] & 0x01u;
+                    carry = data->registers[nibble[1]] & 1;
+                    data->registers[nibble[1]] = data->registers[nibble[2]] >> 1;
+                    data->registers[0xf] = carry;
                     break;
 
                 case 7:
-                    if (data->registers[nibble[1]] > data->registers[nibble[2]])
-                    {
-                        data->registers[0xf] = 0;
-                    } else {
-                        data->registers[0xf] = 1;
-                    }
-
-                    data->registers[nibble[1]] = data->registers[nibble[2]] - data->registers[nibble[1]] ;
+                    result = data->registers[nibble[2]] - data->registers[nibble[1]];
+                    data->registers[nibble[1]] = result;
+                    data->registers[0xf] = !(result>>8) & 1;
                     break;
 
                 case 0xe:
+                    carry = (data->registers[nibble[2]] & 0x80u) >> 7;
                     data->registers[nibble[1]] = data->registers[nibble[2]];
                     data->registers[nibble[1]] <<= 1;
-                    data->registers[0xf] = (data->registers[nibble[2]] & 0x80u) >> 7;
+                    data->registers[0xf] = carry;
                     break;
             }
             break;
